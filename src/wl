@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+SOURCE_PATH="${BASH_SOURCE[0]}"
+while [ -L "$SOURCE_PATH" ]; do
+  SOURCE_DIR="$(cd -- "$(dirname -- "$SOURCE_PATH")" && pwd)"
+  SOURCE_PATH="$(readlink "$SOURCE_PATH")"
+  [[ "$SOURCE_PATH" != /* ]] && SOURCE_PATH="${SOURCE_DIR}/${SOURCE_PATH}"
+done
+SCRIPT_DIR="$(cd -- "$(dirname -- "$SOURCE_PATH")" && pwd)"
+
+source "${SCRIPT_DIR}/lib/common.sh"
+source "${SCRIPT_DIR}/lib/add.sh"
+source "${SCRIPT_DIR}/lib/export.sh"
+source "${SCRIPT_DIR}/lib/filter.sh"
+source "${SCRIPT_DIR}/lib/list.sh"
+source "${SCRIPT_DIR}/lib/main.sh"
+source "${SCRIPT_DIR}/lib/report.sh"
+source "${SCRIPT_DIR}/lib/sum.sh"
+
+main "$@"
