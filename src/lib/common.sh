@@ -25,6 +25,7 @@ fi
 
 DEFAULT_CATEGORIES="開発,調査,会議"
 WORKLOG_CATEGORIES="${WORKLOG_CATEGORIES:-$DEFAULT_CATEGORIES}"
+WORKLOG_DEFAULT_CATEGORY="${WORKLOG_DEFAULT_CATEGORY:-}"
 VALID_CATEGORIES=()
 
 parse_categories() {
@@ -70,6 +71,39 @@ invalid_category_message() {
 }
 
 parse_categories "$WORKLOG_CATEGORIES"
+
+default_category_index() {
+  local max_index="${#VALID_CATEGORIES[@]}"
+  local index=1
+  local category
+
+  if [ "$max_index" -eq 0 ]; then
+    echo "error: 利用可能なカテゴリが設定されていません" >&2
+    exit 1
+  fi
+
+  if [ -z "$WORKLOG_DEFAULT_CATEGORY" ]; then
+    printf '%s\n' "$max_index"
+    return
+  fi
+
+  for category in "${VALID_CATEGORIES[@]}"; do
+    if [ "$category" = "$WORKLOG_DEFAULT_CATEGORY" ]; then
+      printf '%s\n' "$index"
+      return
+    fi
+    index=$((index + 1))
+  done
+
+  printf 'error: WORKLOG_DEFAULT_CATEGORY は %s のいずれかを指定してください\n' "$(categories_text)" >&2
+  exit 1
+}
+
+validate_default_category() {
+  default_category_index >/dev/null
+}
+
+validate_default_category
 
 usage() {
   cat <<EOF
@@ -128,17 +162,10 @@ prompt_category() {
   local index=1
   local input=""
   local max_index="${#VALID_CATEGORIES[@]}"
-  local default_index="$max_index"
+  local default_index
   local category
 
-  if [ "$max_index" -eq 0 ]; then
-    echo "error: 利用可能なカテゴリが設定されていません" >&2
-    exit 1
-  fi
-
-  if [ "$max_index" -ge 3 ]; then
-    default_index=3
-  fi
+  default_index="$(default_category_index)"
 
   echo "分類を選択してください:" >&2
   for category in "${VALID_CATEGORIES[@]}"; do

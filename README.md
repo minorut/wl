@@ -39,6 +39,7 @@ bats tests
 ```sh
 WORKLOG_FILE="$HOME/var/log/wl.jsonl"
 WORKLOG_CATEGORIES="開発,調査,会議"
+WORKLOG_DEFAULT_CATEGORY="調査"
 ```
 
 指定できる項目:
@@ -47,6 +48,8 @@ WORKLOG_CATEGORIES="開発,調査,会議"
   保存する JSONL ファイルのフルパス
 - `WORKLOG_CATEGORIES`
   カンマ区切りのカテゴリ一覧
+- `WORKLOG_DEFAULT_CATEGORY`
+  `wl add` でカテゴリ未指定時に選択される既定カテゴリ名。未指定の場合はカテゴリ一覧の最後
 
 `WORKLOG_FILE` を指定しない場合の既定値は `$HOME/var/log/wl.jsonl` です。
 

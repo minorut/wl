@@ -34,6 +34,39 @@ setup() {
   assert_error_contains "error: minutes は先頭ゼロなしの整数で指定してください"
 }
 
+@test "add uses configured default category when blank input" {
+  cat > "${TEST_HOME}/.config/wl/config" <<EOF
+WORKLOG_FILE="${TEST_HOME}/var/log/wl.jsonl"
+WORKLOG_CATEGORIES="開発,調査,会議"
+WORKLOG_DEFAULT_CATEGORY="調査"
+EOF
+
+  run_wl_with_input "\n" add "要件確認" 30
+
+  [ "$status" -eq 0 ]
+  assert_output_contains "[調査] 要件確認 30分"
+}
+
+@test "add defaults to last category when config is unset" {
+  run_wl_with_input "\n" add "定例" 15
+
+  [ "$status" -eq 0 ]
+  assert_output_contains "[会議] 定例 15分"
+}
+
+@test "invalid WORKLOG_DEFAULT_CATEGORY fails fast" {
+  cat > "${TEST_HOME}/.config/wl/config" <<EOF
+WORKLOG_FILE="${TEST_HOME}/var/log/wl.jsonl"
+WORKLOG_CATEGORIES="開発,調査,会議"
+WORKLOG_DEFAULT_CATEGORY="存在しないカテゴリ"
+EOF
+
+  run_wl add "要件確認" 30
+
+  [ "$status" -eq 1 ]
+  assert_error_contains "error: WORKLOG_DEFAULT_CATEGORY は 開発, 調査, 会議 のいずれかを指定してください"
+}
+
 @test "list day sorts by id" {
   seed_log <<'EOF'
 {"id":"20260405-002","date":"2026-04-05","minutes":15,"title":"B","category":"会議","remark":""}

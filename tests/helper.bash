@@ -31,3 +31,9 @@ assert_file_contains() {
 run_wl() {
   run --separate-stderr env HOME="$TEST_HOME" "$WL" "$@"
 }
+
+run_wl_with_input() {
+  local input="$1"
+  shift
+  run --separate-stderr bash -lc 'printf "%b" "$1" | env HOME="$2" "$3" "${@:4}"' bash "$input" "$TEST_HOME" "$WL" "$@"
+}
