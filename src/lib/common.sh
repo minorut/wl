@@ -66,6 +66,25 @@ categories_lines() {
   done
 }
 
+categories_order_json() {
+  local index=0
+  local category
+  local json="{"
+  local first=1
+
+  for category in "${VALID_CATEGORIES[@]}"; do
+    if [ "$first" -eq 0 ]; then
+      json="${json},"
+    fi
+    json="${json}\"${category}\":${index}"
+    first=0
+    index=$((index + 1))
+  done
+
+  json="${json}}"
+  printf '%s\n' "$json"
+}
+
 invalid_category_message() {
   printf 'error: category は %s のいずれかを指定してください\n' "$(categories_text)" >&2
 }

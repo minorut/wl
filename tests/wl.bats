@@ -113,6 +113,33 @@ EOF
   assert_output_contains "- 開発: 0:30（66.7%）"
 }
 
+@test "sum day uses WORKLOG_CATEGORIES order for category summaries" {
+  cat > "${TEST_HOME}/.config/wl/config" <<EOF
+WORKLOG_FILE="${TEST_HOME}/var/log/wl.jsonl"
+WORKLOG_CATEGORIES="会議,開発,調査"
+EOF
+
+  seed_log <<'EOF'
+{"id":"20260405-001","date":"2026-04-05","minutes":30,"title":"実装","category":"開発","remark":""}
+{"id":"20260405-002","date":"2026-04-05","minutes":15,"title":"定例","category":"会議","remark":""}
+{"id":"20260405-003","date":"2026-04-05","minutes":20,"title":"調査A","category":"調査","remark":""}
+EOF
+
+  run_wl sum day 2026-04-05
+
+  [ "$status" -eq 0 ]
+  meeting_line="$(printf '%s\n' "$output" | rg -n '^- 会議:' | cut -d: -f1)"
+  development_line="$(printf '%s\n' "$output" | rg -n '^- 開発:' | cut -d: -f1)"
+  research_line="$(printf '%s\n' "$output" | rg -n '^- 調査:' | cut -d: -f1)"
+  [ "$meeting_line" -lt "$development_line" ]
+  [ "$development_line" -lt "$research_line" ]
+  meeting_section="$(printf '%s\n' "$output" | rg -n '^### 会議 ' | cut -d: -f1)"
+  development_section="$(printf '%s\n' "$output" | rg -n '^### 開発 ' | cut -d: -f1)"
+  research_section="$(printf '%s\n' "$output" | rg -n '^### 調査 ' | cut -d: -f1)"
+  [ "$meeting_section" -lt "$development_section" ]
+  [ "$development_section" -lt "$research_section" ]
+}
+
 @test "report day outputs work items only" {
   seed_log <<'EOF'
 {"id":"20260405-001","date":"2026-04-05","minutes":30,"title":"API実装","category":"開発","remark":""}

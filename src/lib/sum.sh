@@ -4,10 +4,13 @@ render_sum() {
   local jq_filter="$1"
   local title="$2"
   local empty_title="$3"
+  local category_order_json
   shift 3
+  category_order_json="$(categories_order_json)"
 
   jq -s -r '
     def hm: "\(. / 60 | floor):\(. % 60 | tostring | if length < 2 then "0" + . else . end)";
+    def order_of($category): ($category_order[$category] // 9999);
     '"$jq_filter"' as $rows
     | if ($rows | length) == 0 then
         "# " + $empty_title + "\n\n記録なし"
@@ -18,7 +21,7 @@ render_sum() {
               category: .[0].category,
               minutes: (map(.minutes) | add)
             })
-          | sort_by(.category, .title)
+          | sort_by(order_of(.category), .title)
         ) as $grouped
         |
         "# " + $title + "\n\n"
@@ -32,7 +35,7 @@ render_sum() {
                 category: .[0].category,
                 minutes: (map(.minutes) | add)
               })
-            | sort_by(-.minutes, .category)
+            | sort_by(order_of(.category))
             | map(
                 "- " + .category + ": "
                 + (.minutes | hm)
@@ -47,6 +50,7 @@ render_sum() {
         + (
             $grouped
             | group_by(.category)
+            | sort_by(order_of(.[0].category))
             | map(
                 "### " + .[0].category + " " + (map(.minutes) | add | hm) + "\n"
                 + (map("- " + .title + ": " + (.minutes | hm)) | join("\n"))
@@ -54,7 +58,7 @@ render_sum() {
             | join("\n")
           )
       end
-  ' --arg title "$title" --arg empty_title "$empty_title" "$@" "$WORKLOG_FILE"
+  ' --arg title "$title" --arg empty_title "$empty_title" --argjson category_order "$category_order_json" "$@" "$WORKLOG_FILE"
 }
 
 cmd_sum_day() {
