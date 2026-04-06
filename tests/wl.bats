@@ -9,7 +9,7 @@ setup_file() {
 }
 
 setup() {
-  source "${BATS_TEST_DIRNAME}/helper.bash"
+  source "${BATS_TEST_DIRNAME}/helper.sh"
   setup_test_home
 }
 
